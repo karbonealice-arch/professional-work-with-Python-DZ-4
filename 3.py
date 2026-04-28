@@ -1,0 +1,49 @@
+class FlatIterator:
+
+    def __init__(self, list_of_list):
+        self.stack = [iter(list_of_list)]
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        while self.stack:
+            try:
+                item = next(self.stack[-1])
+                if isinstance(item, list):
+                    self.stack.append(iter(item))
+                else:
+                    return item
+            except StopIteration:
+                self.stack.pop()
+        raise StopIteration
+
+
+def test_3():
+    list_of_lists_2 = [
+        [['a'], ['b', 'c']],
+        ['d', 'e', [['f'], 'h'], False],
+        [1, 2, None, [[[[['!']]]]], []]
+    ]
+    try:
+        for flat_iterator_item, check_item in zip(
+                FlatIterator(list_of_lists_2),
+                ['a', 'b', 'c', 'd', 'e', 'f', 'h', False, 1, 2, None, '!']
+        ):
+            assert flat_iterator_item == check_item
+
+        assert list(FlatIterator(list_of_lists_2)) == ['a', 'b', 'c', 'd', 'e', 'f', 'h', False, 1, 2, None, '!']
+
+        print("Тест пройден успешно")
+
+    except AssertionError:
+        print("Тест не пройден")
+        raise
+
+    except Exception as e:
+        print(f"Тест не пройден: {type(e).__name__}: {e}")
+        raise
+
+
+if __name__ == '__main__':
+    test_3()
